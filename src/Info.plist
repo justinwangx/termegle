@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.termegle.client</string>
+<key>CFBundleName</key><string>Termegle</string>
+<key>NSCameraUsageDescription</key><string>Use the camera for your terminal portrait and video calls.</string>
+<key>NSCameraUseContinuityCameraDeviceType</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>Use the microphone for voice chat during calls.</string>
+</dict></plist>

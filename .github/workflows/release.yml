@@ -1,0 +1,91 @@
+name: Release
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            asset: termegle-macos-arm64
+          - os: macos-15-intel
+            asset: termegle-macos-x86_64
+          - os: ubuntu-22.04
+            asset: termegle-linux-x86_64
+          - os: ubuntu-22.04-arm
+            asset: termegle-linux-arm64
+    runs-on: ${{ matrix.os }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      EXPECTED_ASSET: ${{ matrix.asset }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --bin termegle
+      - name: Build release binary
+        env:
+          TERMEGLE_CLIENT_KEY: ${{ secrets.TERMEGLE_CLIENT_KEY }}
+        run: cargo build --release --locked --bin termegle
+      - name: Check tag and package native client
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            test "$(target/release/termegle --version)" = "termegle ${GITHUB_REF_NAME#v}"
+          fi
+          sh scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: target/dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release-publication
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix worker --ignore-scripts
+      - name: Stage binaries and checksums
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          (cd ../dist && sha256sum -c *.sha256)
+          for file in ../dist/termegle-*; do
+            [[ "$file" == *.tar.gz ]] && continue
+            node_modules/.bin/wrangler r2 object put "termegle-releases/releases/$GITHUB_REF_NAME/${file##*/}" --file "$file" --remote
+          done
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          fail_on_unmatched_files: true
+      - name: Switch public downloads after all builds are available
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          printf '%s' "$GITHUB_REF_NAME" > latest
+          node_modules/.bin/wrangler r2 object put termegle-releases/latest --file latest --remote

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>termegle</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #595959;
+      --border: #111111;
+      --subtle: #e5e5e5;
+      --code-bg: #fafafa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, "SF Mono", Menlo, Monaco, "Cascadia Mono", Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 3.5rem 1.5rem 4.5rem;
+    }
+    .scene {
+      margin: 0 0 1.75rem;
+      padding: 0;
+      font-size: clamp(9px, 2.7vw, 12px);
+      line-height: 1.25;
+      color: var(--fg);
+      user-select: none;
+    }
+    h1 {
+      margin: 0 0 1.25rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--subtle);
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: lowercase;
+    }
+    .lead {
+      font-size: 15px;
+      color: var(--fg);
+      margin: 0 0 1.4rem;
+    }
+    ul.facts {
+      list-style: none;
+      margin: 0 0 2rem;
+      padding: 0;
+      display: grid;
+      gap: 0.9rem;
+    }
+    ul.facts li {
+      padding-left: 1.25rem;
+      position: relative;
+      color: var(--muted);
+    }
+    ul.facts li::before {
+      content: ">";
+      position: absolute;
+      left: 0;
+      color: var(--fg);
+      font-weight: 600;
+    }
+    ul.facts strong {
+      color: var(--fg);
+      font-weight: 600;
+    }
+    a {
+      color: var(--fg);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    a:hover {
+      background: var(--fg);
+      color: var(--bg);
+      text-decoration: none;
+    }
+    .install {
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      box-shadow: 3px 3px 0 var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0.9rem;
+    }
+    .prompt {
+      color: var(--muted);
+      user-select: none;
+      margin-right: 0.35rem;
+    }
+    .cmd-wrap {
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    code {
+      font-family: inherit;
+    }
+    button {
+      font-family: inherit;
+      font-size: 0.75rem;
+      text-transform: lowercase;
+      letter-spacing: 0.03em;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      padding: 0.32rem 0.65rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    button:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    .foot {
+      margin: 1.4rem 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .foot a {
+      color: var(--muted);
+    }
+    .foot a:hover {
+      color: var(--bg);
+    }
+    @media (max-width: 600px) {
+      main {
+        padding: 2.75rem 1.15rem 3.5rem;
+      }
+      .install {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+      }
+      .cmd-wrap {
+        white-space: normal;
+        word-break: break-all;
+        font-size: 12.5px;
+      }
+      button {
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <pre class="scene" id="scene" aria-hidden="true">  .---------.                  .---------.
+  |  o   o  |   ·  ·  ·  ·     |  ^   ^  |
+  |    v    |                  |    _    |
+  '---------'                  '---------'
+   /_______\                    /_______\</pre>
+
+    <h1>termegle</h1>
+
+    <p class="lead">
+      Real-time ASCII video and voice chat in your terminal.
+    </p>
+
+    <ul class="facts">
+      <li>
+        <strong>Choose who you can match with.</strong>
+        Sign in with X to match with your mutuals, mutuals of mutuals, or anyone.
+      </li>
+      <li>
+        <strong>Private by default.</strong>
+        Every call is end-to-end encrypted, your IP is never shared with peers, and nothing is recorded.
+      </li>
+      <li>
+        <strong>Built for modern terminals.</strong>
+        Runs natively on macOS and Linux, and looks sharpest in terminals that support the Kitty graphics protocol — like <a href="https://ghostty.org" target="_blank" rel="noopener">Ghostty</a>, <a href="https://sw.kovidgoyal.net/kitty/" target="_blank" rel="noopener">Kitty</a>, or <a href="https://wezterm.org" target="_blank" rel="noopener">WezTerm</a>.
+      </li>
+    </ul>
+
+    <div class="install">
+      <div class="cmd-wrap"><span class="prompt">$</span><code id="cmd">curl -fsSL https://termegle.com/install.sh | sh &amp;&amp; termegle</code></div>
+      <button id="copy" type="button">copy</button>
+    </div>
+
+    <p class="foot">
+      <a href="https://github.com/justinwangx/termegle" target="_blank" rel="noopener">source on github</a>
+    </p>
+  </main>
+
+  <script>
+    const btn = document.getElementById("copy");
+    const cmd = document.getElementById("cmd").textContent;
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(cmd);
+        btn.textContent = "copied";
+        setTimeout(() => { btn.textContent = "copy"; }, 1400);
+      } catch (_) {}
+    });
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const scene = document.getElementById("scene");
+      const dots = [
+        "•  ·  ·  ·",
+        "·  •  ·  ·",
+        "·  ·  •  ·",
+        "·  ·  ·  •",
+        "·  ·  •  ·",
+        "·  •  ·  ·"
+      ];
+      let tick = 0;
+      setInterval(() => {
+        tick++;
+        const leftEyes = tick % 11 === 0 ? "-   -" : "o   o";
+        const rightEyes = tick % 17 === 0 ? "-   -" : "^   ^";
+        const wire = dots[tick % dots.length];
+        scene.textContent =
+          "  .---------.                  .---------.\n" +
+          "  |  " + leftEyes + "  |   " + wire + "     |  " + rightEyes + "  |\n" +
+          "  |    v    |                  |    _    |\n" +
+          "  '---------'                  '---------'\n" +
+          "   /_______\\                    /_______\\";
+      }, 420);
+    }
+  </script>
+</body>
+</html>

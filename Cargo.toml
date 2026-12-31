@@ -1,0 +1,51 @@
+[package]
+name = "termegle"
+version = "0.1.0"
+edition = "2024"
+description = "Random face-to-face ASCII & Braille video and voice chat in the terminal"
+default-run = "termegle"
+
+[[bin]]
+name = "termegle"
+path = "src/main.rs"
+
+[[bin]]
+name = "termegle-server"
+path = "src/bin/server.rs"
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", features = ["ws"] }
+base64 = "0.22"
+bytes = "1"
+chacha20poly1305 = "0.10"
+clap = { version = "4", features = ["derive"] }
+cpal = "0.15"
+crossterm = "0.28"
+flate2 = "1"
+fontdue = "0.9"
+futures-util = "0.3"
+hmac = "0.12"
+jpeg-encoder = "0.6"
+pqcrypto-hqc = "0.2"
+pqcrypto-mlkem = "0.1"
+pqcrypto-traits = "0.3"
+ratatui = { version = "0.29", default-features = false, features = ["crossterm"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+tract-onnx = "0.21"
+uuid = { version = "1", features = ["v4"] }
+zune-jpeg = "0.4"
+
+[build-dependencies]
+cc = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
